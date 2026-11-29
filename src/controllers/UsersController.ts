@@ -7,6 +7,8 @@ import type { Request, Response } from "express";
 import { AppDataSource } from "../data-source.js";
 import { User } from "../entity/Users.js";
 import { PaginationService } from '../services/PaginationService.js';
+import yup from 'yup'; 
+import { Not } from "typeorm"; 
 
 // Criar a Aplicação
 const router = express.Router();
@@ -66,7 +68,26 @@ router.post("/users", async (req: Request, res: Response) => {
     try {
         const data = req.body;
 
+        const schema = yup.object().shape({
+            name: yup.string().required("O campo 'name' é obrigatório!").min(3, "O campo 'name' deve ter no mínimo 3 caracteres!"),
+            email: yup.string().email("O campo 'email' deve ser um email válido!").required("O campo 'email' é obrigatório!"),
+            situationId: yup.number().required("O campo 'situationId' é obrigatório!"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
         const userRepository = AppDataSource.getRepository(User);
+
+        const existingUser = await userRepository.findOne({
+            where: { email: data.email },
+        });
+
+        if (existingUser) {
+            res.status(400).json({
+                mensagem: "Email já cadastrado!",
+            });
+            return;
+        }
 
         const newUser = userRepository.create(data);
 
@@ -77,6 +98,13 @@ router.post("/users", async (req: Request, res: Response) => {
             user: newUser,
         });
     } catch (error) {
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: "Erro de validação!",
+                erros: error.errors,
+            });
+            return;
+        }
         res.status(500).json({
             mensagem: "Erro ao cadastrar usuário!",
         });
@@ -86,7 +114,16 @@ router.post("/users", async (req: Request, res: Response) => {
 // Criar rota de edição de item
 router.put("/users/:id", async (req: Request, res: Response) => {
     try {
+        const { id } = req.params;
         const data = req.body;
+
+        const schema = yup.object().shape({
+            name: yup.string().required("O campo 'name' é obrigatório!").min(3, "O campo 'name' deve ter no mínimo 3 caracteres!"),
+            email: yup.string().email("O campo 'email' deve ser um email válido!").required("O campo 'email' é obrigatório!"),
+            situationId: yup.number().required("O campo 'situationId' é obrigatório!"),
+        });
+        await schema.validate(data, { abortEarly: false });
+
         const userRepository = AppDataSource.getRepository(User);
         const user = await userRepository.findOneBy({ id: Number(req.params.id) });
         if (!user) {
@@ -95,6 +132,18 @@ router.put("/users/:id", async (req: Request, res: Response) => {
             });
             return;
         }
+
+        const existingUser = await userRepository.findOne({
+            where: { email: data.email, id: Not(Number(id)) },
+        });
+
+        if (existingUser) {
+            res.status(400).json({
+                mensagem: "Email já cadastrado!",
+            });
+            return;
+        }
+
         //Atualizar os dados do item
         userRepository.merge(user, data);
 
@@ -106,8 +155,15 @@ router.put("/users/:id", async (req: Request, res: Response) => {
             user: updatedUser,
         });
     } catch (error) {
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: "Erro de validação!",
+                erros: error.errors,
+            });
+            return;
+        }
         res.status(500).json({
-            mensagem: "Erro ao atualizar usuário!",
+            mensagem: "Erro ao editar usuário!",
         });
         return;
     }
