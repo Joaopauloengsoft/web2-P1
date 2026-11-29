@@ -27,9 +27,9 @@ export default class CreateProductsSeeds {
         }
 
         await productRepository.save([
-            { name: "Notebook", productSituationId: available.id, productCategoryId: electronics.id },
-            { name: "Fone de Ouvido", productSituationId: outOfStock.id, productCategoryId: electronics.id },
-            { name: "Livro de TypeScript", productSituationId: available.id, productCategoryId: books.id },
+            { name: "Notebook", slug: "notebook", price: 5000.00, description: "Notebook de última geração", productSituationId: available.id, productCategoryId: electronics.id },
+            { name: "Fone de Ouvido", slug: "fone-de-ouvido", price: 200.00, description: "Fone de ouvido sem fio", productSituationId: outOfStock.id, productCategoryId: electronics.id },
+            { name: "Livro de TypeScript", slug: "livro-de-typescript", price: 100.00, description: "Livro sobre programação em TypeScript", productSituationId: available.id, productCategoryId: books.id },
         ]);
         console.log("Seed para a tabela 'products' concluído com sucesso!");
     }

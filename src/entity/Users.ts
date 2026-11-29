@@ -20,6 +20,9 @@ export class User {
     email!: string;
 
     @Column()
+    password!: string;
+
+    @Column()
     situationId!: number;
 
     @ManyToOne(() => Situation, (situation) => situation.users)

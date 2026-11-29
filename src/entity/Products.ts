@@ -11,6 +11,15 @@ export class Product {
     @Column()
     name!: string;
 
+    @Column({ unique: true })
+    slug!: string;
+
+    @Column("decimal", { precision: 10, scale: 2 })
+    price!: number;
+
+    @Column("text", { nullable: true }) // remova 'nullable: true' se for obrigatória no banco
+    description!: string;
+
     @Column()
     productSituationId!: number;
 

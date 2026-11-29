@@ -23,9 +23,9 @@ export default class CreateUsersSeeds {
         }
 
         await userRepository.save([
-            { name: "Usuário Um", email: "usuario1@example.com", situationId: activeSituation.id },
-            { name: "Usuário Dois", email: "usuario2@example.com", situationId: activeSituation.id },
-            { name: "Usuário Três", email: "usuario3@example.com", situationId: inactiveSituation.id },
+            { name: "João", email: "joao@gmail.com", password: "123456", situationId: activeSituation.id },
+            { name: "Maria", email: "maria@outlook.com", password: "123456", situationId: activeSituation.id },
+            { name: "Pedro", email: "pedro@terra.com", password: "123456", situationId: inactiveSituation.id },
         ]);
         console.log("Seed para a tabela 'users' concluído com sucesso!");
     }
