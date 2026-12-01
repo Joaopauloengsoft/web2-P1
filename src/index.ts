@@ -28,6 +28,8 @@ import ProductCategoriesController from "./controllers/ProductCategoriesControll
 import ProductsController from "./controllers/ProductsController.js";
 import TestConnectionController from "./controllers/TestConnectionController.js";
 
+app.set("json spaces", 2) // Configurar a identação do JSON de resposta para 2 espaços
+
 // Criar as rotas
 app.use('/', AuthController)
 app.use('/', SituationsController)

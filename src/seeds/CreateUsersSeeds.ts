@@ -1,6 +1,7 @@
 import {DataSource} from "typeorm";
 import { User } from "../entity/Users.js";
 import { Situation } from "../entity/Situations.js";
+import bcrypt from "bcryptjs";
 
 export default class CreateUsersSeeds {
     public async run(dataSource: DataSource): Promise<void> {
@@ -23,9 +24,9 @@ export default class CreateUsersSeeds {
         }
 
         await userRepository.save([
-            { name: "João", email: "joao@gmail.com", password: "123456", situationId: activeSituation.id },
-            { name: "Maria", email: "maria@outlook.com", password: "123456", situationId: activeSituation.id },
-            { name: "Pedro", email: "pedro@terra.com", password: "123456", situationId: inactiveSituation.id },
+            { name: "João", email: "joao@gmail.com", password: await bcrypt.hash("123456", 10), situationId: activeSituation.id },
+            { name: "Maria", email: "maria@outlook.com", password: await bcrypt.hash("123456", 10), situationId: activeSituation.id },
+            { name: "Pedro", email: "pedro@terra.com", password: await bcrypt.hash("123456", 10), situationId: inactiveSituation.id },
         ]);
         console.log("Seed para a tabela 'users' concluído com sucesso!");
     }
