@@ -23,6 +23,9 @@ export class User {
     @Column()
     password!: string;
 
+    @Column({unique: true})
+    recoverPassword!: string;
+
     @Column()
     situationId!: number;
 
