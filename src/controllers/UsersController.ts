@@ -11,11 +11,13 @@ import yup from 'yup';
 import { Not } from "typeorm"; 
 import bcrypt from 'bcrypt';
 
+import { verifyToken } from "../middlewares/AuthMiddleware.js"; // Importar o middleware de autenticação
+
 // Criar a Aplicação
 const router = express.Router();
 
 // Criar rota de listagem (com paginação)
-router.get("/users", async (req: Request, res: Response) => {
+router.get("/users", verifyToken, async (req: Request, res: Response) => {
     try {
         //Obter o repositório da entidade User
         const userRepository = AppDataSource.getRepository(User);
@@ -41,7 +43,7 @@ router.get("/users", async (req: Request, res: Response) => {
 });
 
 // Criar rota visualização de item
-router.get("/users/:id", async (req: Request, res: Response) => {
+router.get("/users/:id", verifyToken, async (req: Request, res: Response) => {
     try {
         const userRepository = AppDataSource.getRepository(User);
         const user = await userRepository.findOne({
@@ -65,7 +67,7 @@ router.get("/users/:id", async (req: Request, res: Response) => {
 });
 
 // Criar rota de cadastro
-router.post("/users", async (req: Request, res: Response) => {
+router.post("/users", verifyToken, async (req: Request, res: Response) => {
     try {
         const data = req.body;
 
@@ -116,7 +118,7 @@ router.post("/users", async (req: Request, res: Response) => {
     }
 });
 
-router.put("/users/:id", async (req: Request, res: Response) => {
+router.put("/users/:id", verifyToken, async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const data = req.body;
@@ -164,7 +166,7 @@ router.put("/users/:id", async (req: Request, res: Response) => {
 });
 
 // Criar rota de edição de item
-router.put("/users/:id", async (req: Request, res: Response) => {
+router.put("/users/:id", verifyToken, async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const data = req.body;
@@ -222,7 +224,7 @@ router.put("/users/:id", async (req: Request, res: Response) => {
 });
 
 // Criar rota para deletar item
-router.delete("/users/:id", async (req: Request, res: Response) => {
+router.delete("/users/:id", verifyToken, async (req: Request, res: Response) => {
     try {
         const userRepository = AppDataSource.getRepository(User);
         const user = await userRepository.findOneBy({ id: Number(req.params.id) });
