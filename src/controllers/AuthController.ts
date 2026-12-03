@@ -15,6 +15,7 @@ import crypto from "crypto";
 
 import { PaginationService } from '../services/PaginationService.js';
 import yup from 'yup'; 
+import nodemailer from 'nodemailer';
 
 // Criar a Aplicação 
 const router = express.Router()
@@ -109,18 +110,55 @@ router.post("/recover-password", async (req: Request, res: Response) => {
             return;
         }
 
-
         // Gerar um token de recuperação de senha
         user.recoverPassword = crypto.randomBytes(20).toString("hex");
 
         // Salvar as alterações no banco de dados 
         await userRepository.save(user);
 
-        res.status(200).json({
-            mensagem: "Token de recuperação de senha gerado com sucesso!",
-            urlRecoverPassword: `${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}`,
-            key: user.recoverPassword,
+        // Criar variaveis para enviar o email de recuperação de senha
+        const transporter = nodemailer.createTransport({
+            host: process.env.EMAIL_HOST,
+            port: Number(process.env.EMAIL_PORT),
+            secure : false,
+            auth: {
+                user: process.env.EMAIL_USER,
+                pass: process.env.EMAIL_PASS
+            }
         });
+
+        var message_content = {
+        from: process.env.EMAIL_FROM,
+        to: data.email,
+        subject: "Recuperar senha - " + process.env.APP,
+        text: `Prezando(a) ${user.name} \n\n Informamos que a sua solicitação de alteração de senha foi recebida com sucesso.\n\n Clique ou copie o link para criar uma nova senha em nosso sistema: ${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}\n\n Esta mensagem foi enviada a você pela empresa ${process.env.APP}.\n\n Você está recebendo porque está cadastrado no banco de dados da empresa ${process.env.APP}. Nenhum e-mail enviado pela empresa ${process.env.APP} tem arquivos anexados ou solicita o preenchimento de senhas e informações cadastrais.\n\n`, // Conteúdo do e-mail somente texto
+        html: `Prezado(a) ${user.name} <br><br> Informamos que a sua solicitação de alteração de senha foi recebida com sucesso.<br><br> Clique no link para criar uma nova senha em nosso sistema: <a href='${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}'>${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}</a><br><br> Esta mensagem foi enviada a você pela empresa ${process.env.APP}.<br><br> Você está recebendo porque está cadastrado no banco de dados da empresa ${process.env.APP}. Nenhum e-mail enviado pela empresa ${process.env.APP} tem arquivos anexados ou solicita o preenchimento de senhas e informações cadastrais.`
+        }
+
+        transporter.sendMail(message_content, function(err) {
+            if (err) {
+                console.log("Error occurred. " + err.message);
+                res.status(200).json({
+                mensagem: "Erro ao enviar email de recuperação de senha, tente novamente ou contate ${process.env.EMAIL_USER}!",
+                });
+            return;
+            }else {
+                res.status(200).json({
+                mensagem: "Email enviado com sucesso, verifique sua caixa de entrada!",
+                urlRecoverPassword: `${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}`,
+            });
+                return;
+            }  
+        })  
+
+
+
+
+
+
+
+
+        
 
     } catch (error: any) {
         if (error instanceof yup.ValidationError) {
