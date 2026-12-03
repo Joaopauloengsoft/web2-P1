@@ -16,6 +16,7 @@ import crypto from "crypto";
 import { PaginationService } from '../services/PaginationService.js';
 import yup from 'yup'; 
 import nodemailer from 'nodemailer';
+import { verifyToken } from '../middlewares/AuthMiddleware.js';
 
 // Criar a Aplicação 
 const router = express.Router()
@@ -75,6 +76,87 @@ router.post("/", async (req: Request, res: Response) => {
         return;
     }
 });
+
+
+// Criar a rota para validar o token
+// Endereço para acessar a api através da aplicação externa com o verbo GET: http://localhost:8080/validate-token
+// Enviar o Bearer Token do usuário logado, exemplo: Bearer <colocar-o-token-gerado-com-jwt>
+
+router.get("/validate-token", verifyToken, async (req: Request, res: Response) => {
+
+    res.status(200).json({
+            mensagem: "Token válido!",
+            userId: (req as any).user.id,
+    });
+    return;
+});    
+
+// Criar a rota pública para cadastrar usuário
+// Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/new-users
+// A aplicação externa deve indicar que está enviado os dados em formato de objeto: Content-Type: application/json
+// Dados em formato de objeto
+/*
+{
+    "name": "Adriano",
+    "email": "adriano@baiao.com.br",
+    "password": "123456",
+    "situation": 1
+}
+*/
+
+router.post("/users", verifyToken, async (req: Request, res: Response) => {
+    try {
+        const data = req.body;
+
+        const schema = yup.object().shape({
+            name: yup.string().required("O campo 'name' é obrigatório!").min(3, "O campo 'name' deve ter no mínimo 3 caracteres!"),
+            email: yup.string().email("O campo 'email' deve ser um email válido!").required("O campo 'email' é obrigatório!"),
+            password: yup.string().required("O campo 'password' é obrigatório!").min(6, "O campo 'password' deve ter no mínimo 6 caracteres!"),
+            situationId: yup.number().required("O campo 'situationId' é obrigatório!"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
+        const userRepository = AppDataSource.getRepository(User);
+
+        const existingUser = await userRepository.findOne({
+            where: { email: data.email },
+        });
+
+        if (existingUser) {
+            res.status(400).json({
+                mensagem: "Email já cadastrado!",
+            });
+            return;
+        }
+
+        // Criptografar a senha antes de salvar no banco de dados
+        //data.password = await bcrypt.hash(data.password, 10);
+
+        const newUser = userRepository.create(data);
+
+        await userRepository.save(newUser);
+
+        res.status(201).json({
+            mensagem: "Usuário cadastrado com sucesso!",
+            user: newUser,
+        });
+    } catch (error) {
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: "Erro de validação!",
+                erros: error.errors,
+            });
+            return;
+        }
+        res.status(500).json({
+            mensagem: "Erro ao cadastrar usuário!",
+        });
+    }
+});
+        
+
+
 
 // Criar a rota para recuperar a senha
 // Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/recover-password
