@@ -4,6 +4,8 @@ import {
     Column,
     JoinColumn,
     ManyToOne,
+    BeforeInsert,
+    BeforeUpdate,
 } from "typeorm";
 import type { Relation } from "typeorm";
 import { Situation } from "./Situations.js";
@@ -38,6 +40,14 @@ export class User {
 
     @Column({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" })
     updatedAt!: Date;
+
+    @BeforeInsert()
+    @BeforeUpdate()
+    async hashPassword(): Promise<void> {
+        if (this.password) {
+            this.password = await bcrypt.hash(this.password, 10);
+        }
+    }
 
     // Método para verificar se a senha fornecida corresponde à senha armazenada
     async ComparePassword(password: string): Promise<boolean> {

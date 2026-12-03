@@ -94,7 +94,7 @@ router.post("/users", verifyToken, async (req: Request, res: Response) => {
         }
 
         // Criptografar a senha antes de salvar no banco de dados
-        data.password = await bcrypt.hash(data.password, 10);
+        //data.password = await bcrypt.hash(data.password, 10);
 
         const newUser = userRepository.create(data);
 
@@ -138,7 +138,7 @@ router.put("/users/:id", verifyToken, async (req: Request, res: Response) => {
             return;
         }
 
-        data.password = await bcrypt.hash(data.password, 10);
+        //data.password = await bcrypt.hash(data.password, 10);
 
         //Atualizar os dados do item
         userRepository.merge(user, data);

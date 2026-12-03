@@ -151,15 +151,6 @@ router.post("/recover-password", async (req: Request, res: Response) => {
             }  
         })  
 
-
-
-
-
-
-
-
-        
-
     } catch (error: any) {
         if (error instanceof yup.ValidationError) {
             res.status(400).json({
@@ -173,6 +164,129 @@ router.post("/recover-password", async (req: Request, res: Response) => {
         });
     }
 });
+
+
+
+
+// Criar a rota para validar a chave recuperar a senha
+// Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/validate-recover-password
+// A aplicação externa deve indicar que está enviado os dados em formato de objeto: Content-Type: application/json
+// Dados em formato de objeto
+/*
+{
+    "recoverPassword": "chave-recuperar-senha",
+    "email": "joao@gmail.com"
+}
+*/
+
+router.post("/validate-recover-password", async (req: Request, res: Response) => {
+    try {
+        
+        var data = req.body;
+
+        const schema = yup.object().shape({
+            recoverPassword: yup.string().required("A chave é obrigatória!"),
+            email: yup.string().email("O campo 'email' deve ser um email válido!").required("O campo 'email' é obrigatório!"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
+        const userRepository = AppDataSource.getRepository(User);
+
+        const user = await userRepository.findOneBy({ email: data.email, recoverPassword: data.recoverPassword });
+
+        if (!user) {
+            res.status(404).json({
+                mensagem: "A chave recuperar senha é inválida!",
+            });
+            return;
+        }
+
+        res.status(200).json({
+                mensagem: "A chave recuperar senha é válida!",
+                email: data.email,
+                recoverPassword: data.recoverPassword
+        });
+        return;
+
+    }catch (error: any) {
+        if (error instanceof yup.ValidationError) {
+            res.status(400).json({
+                mensagem: "Erro de validação!",
+                erros: error.errors
+            });
+            return;
+        }
+        res.status(500).json({
+            mensagem: "Erro ao cadastrar usuário!",
+        });
+    }
+});
+
+// Criar a rota para atualizar a senha
+// Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/update-password
+// A aplicação externa deve indicar que está enviado os dados em formato de objeto: Content-Type: application/json
+// Dados em formato de objeto
+/*
+{
+    "recoverPassword": "chave-recuperar-senha",
+    "email": "joao@gmail.com",
+    "password": "123456"
+}
+*/
+
+router.put("/update-password", async (req: Request, res: Response) => {
+    try {
+
+        var data = req.body;
+
+        const schema = yup.object().shape({
+            recoverPassword: yup.string().required("A chave é obrigatória!"),
+            email: yup.string().email("O campo 'email' deve ser um email válido!").required("O campo 'email' é obrigatório!"),
+            password: yup.string().required("O campo 'password' é obrigatório!").min(6, "O campo 'password' deve ter no mínimo 6 caracteres!"),
+        });
+
+        await schema.validate(data, { abortEarly: false });
+
+        const userRepository = AppDataSource.getRepository(User);
+
+        const user = await userRepository.findOneBy({ email: data.email, recoverPassword: data.recoverPassword });
+
+        if (!user) {
+            res.status(404).json({
+                mensagem: "A chave recuperar senha é inválida!",
+            });
+            return;
+        }
+
+        // Atribuir valor nulo para a coluna recoverPassword 
+        data.recoverPassword = null;
+
+        // Atulizar os dados do usuário
+        userRepository.merge(user, data);
+
+        // Salvar as alterações no banco de dados 
+        await userRepository.save(user);
+
+        res.status(200).json({
+                mensagem: "Senha atualizada com sucesso!",
+        });
+        return;
+
+
+    }catch (error: any) {
+            if (error instanceof yup.ValidationError) {
+                res.status(400).json({
+                    mensagem: "Erro de validação!",
+                    erros: error.errors
+                });
+                return;
+            }
+            res.status(500).json({
+                mensagem: "Erro ao cadastrar usuário!",
+            });
+    }
+});    
 
 // Exportar a instrução da rota
 
