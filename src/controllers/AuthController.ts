@@ -155,9 +155,6 @@ router.post("/users", verifyToken, async (req: Request, res: Response) => {
     }
 });
         
-
-
-
 // Criar a rota para recuperar a senha
 // Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/recover-password
 // A aplicação externa deve indicar que está enviado os dados em formato de objeto: Content-Type: application/json
@@ -246,9 +243,6 @@ router.post("/recover-password", async (req: Request, res: Response) => {
         });
     }
 });
-
-
-
 
 // Criar a rota para validar a chave recuperar a senha
 // Endereço para acessar a api através da aplicação externa com o verbo POST: http://localhost:8080/validate-recover-password

@@ -6,6 +6,7 @@ interface PaginationResult<T> {
     currentPage: number;
     lastPage: number;
     totalRecords: number;
+    relations?: String[];
 }
 
 export class PaginationService {
